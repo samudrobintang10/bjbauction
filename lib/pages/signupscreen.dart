@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:bjbauction/pages/loginscreen.dart';
+import 'package:bjbauction/pages/loginScreen.dart';
 import 'package:bjbauction/pages/surveyformscreen2.dart';
-import 'package:bjbauction/providers/registration_provider.dart';
+import 'package:bjbauction/utils/color.dart';
+import 'package:bjbauction/widgets/button.dart';
 
 class SignUpScreen extends StatefulWidget {
+  const SignUpScreen({super.key});
+
   @override
-  _SignUpScreenState createState() => _SignUpScreenState();
+  State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
@@ -16,295 +19,238 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool _showConfirmPassword = false;
   bool _isError = false;
   String _errorMessage = '';
-  bool _isLoading = false;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false, 
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 40),
-                Text(
-                  'Daftar Akun',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A5B8F),
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Daftarkan akunmu untuk mendapatkan',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black,
-                  ),
-                ),
-                Text(
-                  'akses lebih luas!',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black,
-                  ),
-                ),
-                SizedBox(height: 30),
-                
-                // Email field
-                Text(
-                  'Email',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                SizedBox(height: 8),
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    hintText: 'Masukkan email',
-                    prefixIcon: Icon(Icons.email, color: Color(0xFF1A5B8F)),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Color(0xFF1A5B8F)),
-                    ),
-                  ),
-                ),
-                
-                SizedBox(height: 16),
-                
-                // Password field
-                Text(
-                  'Password',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                SizedBox(height: 8),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: !_showPassword,
-                  decoration: InputDecoration(
-                    hintText: 'Masukkan password',
-                    prefixIcon: Icon(Icons.lock, color: Color(0xFF1A5B8F)),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Color(0xFF1A5B8F)),
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _showPassword ? Icons.visibility : Icons.visibility_off,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _showPassword = !_showPassword;
-                        });
-                      },
-                    ),
-                  ),
-                ),
-                
-                SizedBox(height: 16),
-                
-                // Confirm password field
-                Text(
-                  'Konfirmasi Password',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                SizedBox(height: 8),
-                TextFormField(
-                  controller: _confirmPasswordController,
-                  obscureText: !_showConfirmPassword,
-                  decoration: InputDecoration(
-                    hintText: 'Masukkan ulang password',
-                    prefixIcon: Icon(Icons.lock, color: Color(0xFF1A5B8F)),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: Color(0xFF1A5B8F)),
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _showConfirmPassword ? Icons.visibility : Icons.visibility_off,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _showConfirmPassword = !_showConfirmPassword;
-                        });
-                      },
-                    ),
-                  ),
-                ),
-                
-                // SizedBox(height: 16),
-                                
-                if (_isError)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Text(
-                      _errorMessage,
-                      style: TextStyle(
-                        color: Colors.red,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                
-                SizedBox(height: 24),
-                
-                // Sign Up button
-                Container(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _validateAndContinue,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF1A5B8F),
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: _isLoading
-                        ? SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            'Daftar',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                            ),
-                          ),
-                  ),
-                ),
-                
-                SizedBox(height: 16),
-                
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Sudah memiliki akun? ',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => LoginScreen()),
-                        );
-                      },
-                      child: Text(
-                        'Masuk',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A5B8F),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 20),
-              ],
-            ),
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+    ),
+  );
+
+  Widget _passwordField({
+    required TextEditingController controller,
+    required String hint,
+    required bool visible,
+    required VoidCallback onToggle,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: !visible,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: const Icon(Icons.lock_outline, color: CustomColors.primary),
+        suffixIcon: IconButton(
+          icon: Icon(
+            visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            color: Colors.grey,
           ),
+          onPressed: onToggle,
         ),
       ),
     );
   }
 
-  void _validateAndContinue() {
-    // Reset error state
-    setState(() {
-      _isError = false;
-      _errorMessage = '';
-      _isLoading = true; // Start loading indicator
-    });
-
-    // Simple validation
-    if (_emailController.text.isEmpty || 
-        _passwordController.text.isEmpty || _confirmPasswordController.text.isEmpty) {
-      setState(() {
-        _isError = true;
-        _errorMessage = 'Semua field harus diisi';
-        _isLoading = false;
-      });
-      return;
-    }
-
-    if (!_emailController.text.contains('@')) {
-      setState(() {
-        _isError = true;
-        _errorMessage = 'Email tidak valid';
-        _isLoading = false;
-      });
-      return;
-    }
-
-    if (_passwordController.text != _confirmPasswordController.text) {
-      setState(() {
-        _isError = true;
-        _errorMessage = 'Password dan konfirmasi password tidak sama';
-        _isLoading = false;
-      });
-      return;
-    }
-
-    // Stop loading indicator
-    setState(() {
-      _isLoading = false;
-    });
-
-    // Create registration data object to pass to next screen
-    final registrationData = RegistrationData(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: CustomColors.background,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(8, 48, 24, 36),
+              decoration: const BoxDecoration(
+                gradient: CustomColors.headerGradient,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(36),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: Colors.white,
+                    ),
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 16, top: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Daftar Akun',
+                          style: TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Daftarkan akunmu untuk mendapatkan\nakses lebih luas!',
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.5,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: CustomColors.softShadow,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _label('Email'),
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        hintText: 'Masukkan email',
+                        prefixIcon: Icon(
+                          Icons.email_outlined,
+                          color: CustomColors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _label('Password'),
+                    _passwordField(
+                      controller: _passwordController,
+                      hint: 'Masukkan password',
+                      visible: _showPassword,
+                      onToggle:
+                          () => setState(() => _showPassword = !_showPassword),
+                    ),
+                    const SizedBox(height: 18),
+                    _label('Konfirmasi Password'),
+                    _passwordField(
+                      controller: _confirmPasswordController,
+                      hint: 'Masukkan ulang password',
+                      visible: _showConfirmPassword,
+                      onToggle:
+                          () => setState(
+                            () => _showConfirmPassword = !_showConfirmPassword,
+                          ),
+                    ),
+                    if (_isError)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.error_outline,
+                              color: Colors.red,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _errorMessage,
+                                style: const TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 28),
+                    Button(text: 'Daftar', onPressed: _validateAndContinue),
+                  ],
+                ),
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  'Sudah memiliki akun? ',
+                  style: TextStyle(fontSize: 14, color: Colors.black87),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    'Masuk',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: CustomColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
     );
+  }
 
-    // Navigate to SurveyFormScreen2 with the registration data
+  void _fail(String message) {
+    setState(() {
+      _isError = true;
+      _errorMessage = message;
+    });
+  }
+
+  void _validateAndContinue() {
+    if (_emailController.text.isEmpty ||
+        _passwordController.text.isEmpty ||
+        _confirmPasswordController.text.isEmpty) {
+      return _fail('Semua field harus diisi');
+    }
+    if (!_emailController.text.contains('@')) {
+      return _fail('Email tidak valid');
+    }
+    if (_passwordController.text != _confirmPasswordController.text) {
+      return _fail('Password dan konfirmasi password tidak sama');
+    }
+
+    setState(() => _isError = false);
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => SurveyFormScreen2(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-        ),
+        builder:
+            (context) => SurveyFormScreen2(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+            ),
       ),
     );
   }

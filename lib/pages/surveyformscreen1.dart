@@ -1,17 +1,19 @@
 import 'package:bjbauction/utils/color.dart';
+import 'package:bjbauction/widgets/button.dart';
 import 'package:flutter/material.dart';
-import 'package:bjbauction/pages/surveyformscreen2.dart';
 
 class SurveyFormScreen1 extends StatelessWidget {
+  const SurveyFormScreen1({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: CustomColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              // Use Expanded to ensure content takes proper space
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -19,60 +21,49 @@ class SurveyFormScreen1 extends StatelessWidget {
                     Image.asset(
                       'assets/images/welcome.png',
                       height: 250,
-                      // Jika gambar tidak tersedia, ganti dengan placeholder
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 250,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[200],
-                            borderRadius: BorderRadius.circular(20),
+                      errorBuilder:
+                          (context, error, stackTrace) => Container(
+                            height: 220,
+                            width: 220,
+                            decoration: BoxDecoration(
+                              color: CustomColors.secondary.withOpacity(0.6),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.gavel_rounded,
+                              size: 96,
+                              color: CustomColors.primary,
+                            ),
                           ),
-                          child: Icon(
-                            Icons.people,
-                            size: 100,
-                            color: Colors.grey,
-                          ),
-                        );
-                      },
                     ),
-                    SizedBox(height: 40),
-                    Text(
-                      'Selamat Datang di BJB Auction',
+                    const SizedBox(height: 40),
+                    const Text(
+                      'Selamat Datang di LelangKu',
                       style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Color.fromARGB(255, 0, 0, 0),
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: CustomColors.primaryDark,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Temukan aset lelang pilihanmu dengan mudah.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: CustomColors.textMuted,
                       ),
                       textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
-              // Button with fixed position at bottom
-              Container(
-                width: double.infinity,
-                margin: EdgeInsets.only(bottom: 20),
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: CustomColors.primary,
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    'Lanjutkan',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white, // Ensure text color is visible
-                    ),
-                  ),
-                ),
+              Button(
+                text: 'Lanjutkan',
+                onPressed:
+                    () => Navigator.of(context).popUntil((r) => r.isFirst),
               ),
+              const SizedBox(height: 12),
             ],
           ),
         ),

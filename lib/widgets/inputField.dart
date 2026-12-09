@@ -1,7 +1,8 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:bjbauction/utils/color.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 
 class InputField extends StatefulWidget {
   final String label;
@@ -12,7 +13,9 @@ class InputField extends StatefulWidget {
   final bool isImagePicker;
   final List<String>? dropdownItems;
   final Function(String)? onChanged;
-  final Function(File?)? onImagePicked;
+  final Function(XFile?)? onImagePicked;
+  final String? initialValue;
+  final int maxLines;
 
   const InputField({
     Key? key,
@@ -25,6 +28,8 @@ class InputField extends StatefulWidget {
     this.dropdownItems,
     this.onChanged,
     this.onImagePicked,
+    this.initialValue,
+    this.maxLines = 1,
   }) : super(key: key);
 
   @override
@@ -34,7 +39,20 @@ class InputField extends StatefulWidget {
 class _InputFieldState extends State<InputField> {
   final TextEditingController _controller = TextEditingController();
   String? _selectedDropdownValue;
-  File? _selectedImage;
+  Uint8List? _selectedImageBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isDropdown) {
+      if (widget.initialValue != null &&
+          (widget.dropdownItems?.contains(widget.initialValue) ?? false)) {
+        _selectedDropdownValue = widget.initialValue;
+      }
+    } else if (widget.initialValue != null) {
+      _controller.text = widget.initialValue!;
+    }
+  }
 
   @override
   void dispose() {
@@ -65,11 +83,12 @@ class _InputFieldState extends State<InputField> {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
     if (image != null) {
+      final bytes = await image.readAsBytes();
       setState(() {
-        _selectedImage = File(image.path);
+        _selectedImageBytes = bytes;
       });
       if (widget.onImagePicked != null) {
-        widget.onImagePicked!(_selectedImage);
+        widget.onImagePicked!(image);
       }
     }
   }
@@ -82,8 +101,8 @@ class _InputFieldState extends State<InputField> {
         Text(
           widget.label,
           style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
             color: Colors.black,
           ),
         ),
@@ -115,19 +134,19 @@ class _InputFieldState extends State<InputField> {
                     width: double.infinity,
                     height: 200,
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.blue.shade200),
-                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.blueGrey.shade100),
+                      borderRadius: BorderRadius.circular(14),
                       color: Colors.white,
                     ),
                     child:
-                        _selectedImage == null
+                        _selectedImageBytes == null
                             ? Center(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
                                     Icons.image,
-                                    color: Colors.blue.shade900,
+                                    color: CustomColors.primary,
                                     size: 50,
                                   ),
                                   Text("Upload Gambar"),
@@ -136,8 +155,8 @@ class _InputFieldState extends State<InputField> {
                             )
                             : ClipRRect(
                               borderRadius: BorderRadius.circular(8),
-                              child: Image.file(
-                                _selectedImage!,
+                              child: Image.memory(
+                                _selectedImageBytes!,
                                 width: double.infinity,
                                 height: 200,
                                 fit: BoxFit.cover,
@@ -149,7 +168,8 @@ class _InputFieldState extends State<InputField> {
             )
             : TextFormField(
               keyboardType: widget.keyboardType,
-              controller: widget.isDatePicker ? _controller : null,
+              controller: _controller,
+              maxLines: widget.maxLines,
               readOnly: widget.isDatePicker,
               onTap: widget.isDatePicker ? () => _selectDate(context) : null,
               onChanged: widget.onChanged,
@@ -161,22 +181,9 @@ class _InputFieldState extends State<InputField> {
 
   InputDecoration _inputDecoration() {
     return InputDecoration(
-      prefixIcon: Icon(widget.icon, color: Colors.blue.shade900),
+      // Border, warna isian, dan padding mengikuti inputDecorationTheme di main.dart
+      prefixIcon: Icon(widget.icon, color: CustomColors.primary),
       hintText: widget.label,
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: Colors.blue.shade200),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: Colors.blue.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: Colors.blue, width: 2),
-      ),
     );
   }
 }

@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:bjbauction/services/auth_service.dart';
-import 'package:bjbauction/pages/loginscreen.dart';
+import 'package:bjbauction/pages/loginScreen.dart';
+import 'package:bjbauction/utils/color.dart';
+import 'package:bjbauction/widgets/button.dart';
 import 'package:intl/intl.dart';
 
 class SurveyFormScreen2 extends StatefulWidget {
   final String email;
   final String password;
-  
+
   const SurveyFormScreen2({
-    Key? key, 
+    super.key,
     required this.email,
     required this.password,
-  }) : super(key: key);
+  });
 
   @override
-  _SurveyFormScreen2State createState() => _SurveyFormScreen2State();
+  State<SurveyFormScreen2> createState() => _SurveyFormScreen2State();
 }
 
 class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
@@ -27,12 +29,25 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
   bool _isLoading = false;
   bool _isError = false;
   String _errorMessage = '';
-  
-  // Initialize auth service
+
   final AuthService _authService = AuthService();
 
-  List<String> jenisKelaminList = ['Laki-Laki', 'Perempuan'];
-  List<String> lokasiList = ['Kota Bandung', 'Jakarta', 'Surabaya', 'Yogyakarta'];
+  final List<String> jenisKelaminList = ['Laki-Laki', 'Perempuan'];
+  final List<String> lokasiList = [
+    'Kota Bandung',
+    'Jakarta',
+    'Surabaya',
+    'Yogyakarta',
+  ];
+
+  @override
+  void dispose() {
+    _nikController.dispose();
+    _namaController.dispose();
+    _tanggalLahirController.dispose();
+    _teleponController.dispose();
+    super.dispose();
+  }
 
   // Map UI values to API values
   String _mapGender(String uiGender) {
@@ -44,7 +59,7 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
       'Kota Bandung': 'bandung',
       'Jakarta': 'jakarta',
       'Surabaya': 'surabaya',
-      'Yogyakarta': 'yogyakarta'
+      'Yogyakarta': 'yogyakarta',
     };
     return cityMap[uiCity] ?? uiCity.toLowerCase();
   }
@@ -52,130 +67,159 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Data Diri',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A5B8F),
+      backgroundColor: CustomColors.background,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(8, 48, 24, 36),
+              decoration: const BoxDecoration(
+                gradient: CustomColors.headerGradient,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(36),
                 ),
               ),
-              SizedBox(height: 8),
-              Text(
-                'Isilah data diri dibawah ini dengan benar dan lengkap.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black87,
-                ),
-              ),
-              SizedBox(height: 20),
-              
-              // NIK Field
-              _buildLabelText('NIK'),
-              _buildTextField(_nikController, 'Masukkan NIK', TextInputType.number),
-              SizedBox(height: 16),
-              
-              // Nama Lengkap Field
-              _buildLabelText('Nama Lengkap'),
-              _buildTextField(_namaController, 'Masukkan nama lengkap'),
-              SizedBox(height: 16),
-              
-              // Tanggal Lahir Field
-              _buildLabelText('Tanggal Lahir'),
-              GestureDetector(
-                onTap: () => _selectDate(context),
-                child: AbsorbPointer(
-                  child: _buildTextField(_tanggalLahirController, 'YYYY-MM-DD', TextInputType.text, Icons.calendar_today),
-                ),
-              ),
-              SizedBox(height: 16),
-              
-              // Jenis Kelamin Field
-              _buildLabelText('Jenis Kelamin'),
-              _buildDropdown(
-                value: _selectedJenisKelamin,
-                hint: 'Pilih jenis kelamin',
-                items: jenisKelaminList,
-                onChanged: (value) {
-                  setState(() {
-                    _selectedJenisKelamin = value;
-                  });
-                },
-              ),
-              SizedBox(height: 16),
-              
-              // Lokasi Field
-              _buildLabelText('Lokasi'),
-              _buildDropdown(
-                value: _selectedLokasi,
-                hint: 'Pilih lokasi',
-                items: lokasiList,
-                onChanged: (value) {
-                  setState(() {
-                    _selectedLokasi = value;
-                  });
-                },
-              ),
-              SizedBox(height: 16),
-              
-              // Nomor Telepon Field
-              _buildLabelText('Nomor Telepon'),
-              _buildTextField(_teleponController, 'Masukkan nomor telepon', TextInputType.phone),
-              
-              if (_isError)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: Text(
-                    _errorMessage,
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontSize: 12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: Colors.white,
                     ),
+                    onPressed: () => Navigator.maybePop(context),
                   ),
-                ),
-              
-              SizedBox(height: 40),
-              
-              // Submit Button
-              Container(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _validateAndRegister,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF1A5B8F),
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: _isLoading
-                      ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Text(
-                          'Simpan',
+                  const Padding(
+                    padding: EdgeInsets.only(left: 16, top: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Data Diri',
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
                           ),
                         ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Isilah data diri dengan benar dan lengkap.',
+                          style: TextStyle(fontSize: 14, color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: CustomColors.softShadow,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabelText('NIK'),
+                    _buildTextField(
+                      _nikController,
+                      'Masukkan NIK',
+                      TextInputType.number,
+                      Icons.badge_outlined,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabelText('Nama Lengkap'),
+                    _buildTextField(
+                      _namaController,
+                      'Masukkan nama lengkap',
+                      TextInputType.text,
+                      Icons.person_outline,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabelText('Tanggal Lahir'),
+                    GestureDetector(
+                      onTap: () => _selectDate(context),
+                      child: AbsorbPointer(
+                        child: _buildTextField(
+                          _tanggalLahirController,
+                          'YYYY-MM-DD',
+                          TextInputType.text,
+                          Icons.calendar_month_outlined,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabelText('Jenis Kelamin'),
+                    _buildDropdown(
+                      value: _selectedJenisKelamin,
+                      hint: 'Pilih jenis kelamin',
+                      icon: Icons.wc_outlined,
+                      items: jenisKelaminList,
+                      onChanged:
+                          (v) => setState(() => _selectedJenisKelamin = v),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabelText('Lokasi'),
+                    _buildDropdown(
+                      value: _selectedLokasi,
+                      hint: 'Pilih lokasi',
+                      icon: Icons.location_city_outlined,
+                      items: lokasiList,
+                      onChanged: (v) => setState(() => _selectedLokasi = v),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildLabelText('Nomor Telepon'),
+                    _buildTextField(
+                      _teleponController,
+                      'Masukkan nomor telepon',
+                      TextInputType.phone,
+                      Icons.phone_outlined,
+                    ),
+                    if (_isError)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.error_outline,
+                              color: Colors.red,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _errorMessage,
+                                style: const TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 28),
+                    _isLoading
+                        ? const Center(
+                          child: CircularProgressIndicator(strokeWidth: 3),
+                        )
+                        : Button(
+                          text: 'Simpan',
+                          onPressed: _validateAndRegister,
+                        ),
+                  ],
                 ),
               ),
-              SizedBox(height: 20),
-            ],
-          ),
+            ),
+            const SizedBox(height: 16),
+          ],
         ),
       ),
     );
@@ -186,35 +230,24 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
     );
   }
 
+  // Border dan warna isian mengikuti inputDecorationTheme di main.dart
   Widget _buildTextField(
-    TextEditingController controller, 
-    String hintText, 
-    [TextInputType? keyboardType, 
-    IconData? suffixIcon]
+    TextEditingController controller,
+    String hintText,
+    TextInputType keyboardType,
+    IconData icon,
   ) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(
         hintText: hintText,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Color(0xFF1A5B8F)),
-        ),
-        suffixIcon: suffixIcon != null ? Icon(suffixIcon, color: Colors.grey) : null,
+        prefixIcon: Icon(icon, color: CustomColors.primary),
       ),
     );
   }
@@ -222,57 +255,31 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
   Widget _buildDropdown({
     required String? value,
     required String hint,
+    required IconData icon,
     required List<String> items,
-    required Function(String?) onChanged,
+    required void Function(String?) onChanged,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8),
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      isExpanded: true,
+      hint: Text(hint),
+      decoration: InputDecoration(
+        prefixIcon: Icon(icon, color: CustomColors.primary),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          hint: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Text(hint),
-          ),
-          icon: Icon(Icons.arrow_drop_down),
-          iconSize: 24,
-          elevation: 16,
-          style: TextStyle(color: Colors.black87),
-          onChanged: onChanged,
-          items: items.map<DropdownMenuItem<String>>((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Text(value),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
+      onChanged: onChanged,
+      items:
+          items
+              .map((v) => DropdownMenuItem<String>(value: v, child: Text(v)))
+              .toList(),
     );
   }
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: DateTime(2000),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.light().copyWith(
-            primaryColor: Color(0xFF1A5B8F),
-            colorScheme: ColorScheme.light(primary: Color(0xFF1A5B8F)),
-            buttonTheme: ButtonThemeData(textTheme: ButtonTextTheme.primary),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() {
@@ -283,13 +290,11 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
   }
 
   void _validateAndRegister() async {
-    // Reset error state
     setState(() {
       _isError = false;
       _errorMessage = '';
     });
-    
-    // Validate form
+
     if (_nikController.text.isEmpty ||
         _namaController.text.isEmpty ||
         _tanggalLahirController.text.isEmpty ||
@@ -303,13 +308,11 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
       return;
     }
 
-    // Show loading indicator
     setState(() {
       _isLoading = true;
     });
 
     try {
-      // Call registration API with all data
       final result = await _authService.register(
         email: widget.email,
         password: widget.password,
@@ -321,41 +324,37 @@ class _SurveyFormScreen2State extends State<SurveyFormScreen2> {
         city: _mapCity(_selectedLokasi!),
       );
 
-      // Hide loading indicator
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
 
       if (result['success']) {
-        // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Registrasi berhasil'),
-            backgroundColor: Color(0xFF1A5B8F),
+          const SnackBar(
+            content: Text('Registrasi berhasil, silakan masuk'),
+            backgroundColor: CustomColors.primary,
           ),
         );
-        
-        // Navigate to login screen
+
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => LoginScreen()),
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
           (route) => false,
         );
       } else {
-        // Show error message
         setState(() {
           _isError = true;
           _errorMessage = result['message'];
         });
       }
     } catch (e) {
-      // Handle unexpected errors
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _isError = true;
         _errorMessage = 'Terjadi kesalahan. Silakan coba lagi.';
       });
-      print('Registration error: $e');
     }
   }
 }

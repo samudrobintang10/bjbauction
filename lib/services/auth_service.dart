@@ -4,8 +4,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bjbauction/services/api_config.dart';
 
 class AuthService {
+  // Membuat JWT palsu (tanpa signature) untuk mode demo.
+  String _fakeToken(String role) {
+    String enc(Map<String, dynamic> m) =>
+        base64Url.encode(utf8.encode(jsonEncode(m))).replaceAll('=', '');
+    final exp =
+        DateTime.now().add(const Duration(days: 7)).millisecondsSinceEpoch ~/
+        1000;
+    return '${enc({'alg': 'none', 'typ': 'JWT'})}.${enc({'role': role, 'exp': exp})}.demo';
+  }
+
   // Login method
   Future<Map<String, dynamic>> login(String email, String password) async {
+    if (ApiConfig.useMock) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      // Email yang mengandung "admin" masuk sebagai admin.
+      final role = email.toLowerCase().contains('admin') ? 'admin' : 'user';
+      return {
+        'success': true,
+        'message': 'Login berhasil (demo)',
+        'data': {'access_token': _fakeToken(role)},
+      };
+    }
     try {
       // Prepare request body
       final Map<String, dynamic> requestBody = {
@@ -61,6 +81,10 @@ class AuthService {
     required String gender,
     required String city,
   }) async {
+    if (ApiConfig.useMock) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      return {'success': true, 'message': 'Registrasi berhasil (demo)'};
+    }
     try {
       // Prepare request body with all fields
       final Map<String, dynamic> requestBody = {

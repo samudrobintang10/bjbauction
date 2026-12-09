@@ -20,53 +20,70 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _checkLoginStatus() async {
-    await Future.delayed(const Duration(seconds: 2)); // Simulate splash delay
+    await Future.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return;
 
+    // Pengunjung baru langsung ke Home (tanpa login). Admin yang sudah
+    // login tetap masuk ke halaman admin.
+    bool isAdmin = false;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
-
     if (token != null && !JwtDecoder.isExpired(token)) {
-      String role = prefs.getString('role') ?? 'user';
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => MainScreen(isAdmin: role == "admin"),
-        ),
-      );
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => WalkthroughScreen()),
-      );
+      isAdmin = (prefs.getString('role') ?? 'user') == 'admin';
     }
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => MainScreen(isAdmin: isAdmin)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'BJB\n',
-                style: TextStyle(
-                  color: CustomColors.primary,
-                  fontSize: 72,
-                  fontWeight: FontWeight.bold,
-                ),
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(gradient: CustomColors.headerGradient),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            RichText(
+              text: const TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Lelang',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 56,
+                      height: 1.0,
+                      fontWeight: FontWeight.w800,
+                      fontFamily: 'PlusJakartaSans',
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'Ku',
+                    style: TextStyle(
+                      color: CustomColors.tertiary,
+                      fontSize: 56,
+                      fontWeight: FontWeight.w800,
+                      fontFamily: 'PlusJakartaSans',
+                    ),
+                  ),
+                ],
               ),
-              TextSpan(
-                text: 'Auction',
-                style: TextStyle(
-                  color: Color(0xFFFFCB05),
-                  fontSize: 48,
-                  fontWeight: FontWeight.bold,
-                ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            const SizedBox(
+              height: 28,
+              width: 28,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                color: Colors.white70,
               ),
-            ],
-          ),
-          textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );
@@ -111,13 +128,14 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
     // Jalankan auto-slider
     _startAutoSlider();
   }
+
   @override
   void dispose() {
     _pageController.dispose();
     _timer?.cancel(); // Hentikan timer saat widget dihapus
     super.dispose();
   }
-  
+
   // Method untuk memulai auto-slider
   void _startAutoSlider() {
     _timer = Timer.periodic(Duration(seconds: 5), (timer) {
@@ -148,6 +166,7 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
       );
     }
   }
+
   // Method untuk navigasi ke halaman tertentu ketika dot indicator diklik
   void _goToPage(int pageIndex) {
     _pageController.animateToPage(
@@ -200,7 +219,7 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: 'BJB ',
+                  text: 'Lelang',
                   style: TextStyle(
                     color: CustomColors.primary,
                     fontSize: 18,
@@ -218,7 +237,7 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
               ],
             ),
           ),
-          
+
           // Skip button
           TextButton(
             onPressed: () {

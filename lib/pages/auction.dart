@@ -1,6 +1,7 @@
 import 'package:bjbauction/pages/detailAuction.dart';
 import 'package:bjbauction/pages/filterAuction.dart';
 import 'package:bjbauction/utils/color.dart';
+import 'package:bjbauction/utils/dummy_data.dart';
 import 'package:bjbauction/widgets/homeCard.dart';
 import 'package:flutter/material.dart';
 
@@ -10,163 +11,230 @@ class Auction extends StatefulWidget {
   const Auction({super.key, this.initialCategory});
 
   @override
-  _AuctionState createState() => _AuctionState();
+  State<Auction> createState() => _AuctionState();
 }
 
 class _AuctionState extends State<Auction> {
-  bool isFiltered = false;
-  String appBarTitle = "Aset Lelang";
-  String? selectedCategory;
-  String? selectedLocation;
-
-  List<Map<String, String>> allAssets = [
-    {
-      "category": "Kendaraan",
-      "title": "Mobil Sedan",
-      "price": "Rp. 200.000.000",
-      "location": "Bandung",
-    },
-    {
-      "category": "Properti",
-      "title": "Tanah Pekarangan",
-      "price": "Rp. 500.000.000",
-      "location": "Bekasi",
-    },
-    {
-      "category": "Kendaraan",
-      "title": "Motor Sport",
-      "price": "Rp. 50.000.000",
-      "location": "Bandung",
-    },
-    {
-      "category": "Properti",
-      "title": "Rumah Subsidi",
-      "price": "Rp. 300.000.000",
-      "location": "Bekasi",
-    },
+  static const _categories = [
+    'Semua',
+    'Kendaraan',
+    'Properti',
+    'Elektronik',
+    'Lainnya',
   ];
 
-  List<Map<String, String>> filteredAssets = [];
+  String? selectedCategory;
+  String? selectedLocation;
+  String _query = '';
+
+  bool get isFiltered =>
+      selectedCategory != null || selectedLocation != null || _query.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialCategory != null) {
-      applyFilter(widget.initialCategory, null);
+    selectedCategory = widget.initialCategory;
+  }
+
+  List<DummyAsset> get displayAssets =>
+      dummyAssets.where((a) {
+        final okCategory =
+            selectedCategory == null || a.category == selectedCategory;
+        final okLocation =
+            selectedLocation == null || a.location.contains(selectedLocation!);
+        final okQuery =
+            _query.isEmpty ||
+            a.title.toLowerCase().contains(_query.toLowerCase());
+        return okCategory && okLocation && okQuery;
+      }).toList();
+
+  Future<void> _openFilter() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const FilterAuction()),
+    );
+    if (result != null) {
+      setState(() {
+        selectedCategory = result["category"];
+        selectedLocation = result["location"];
+      });
     }
   }
 
-  void applyFilter(String? category, String? location) {
-    setState(() {
-      selectedCategory = category;
-      selectedLocation = location;
-      isFiltered = true;
-      appBarTitle = "Hasil Pencarian";
-
-      filteredAssets =
-          allAssets.where((asset) {
-            bool matchesCategory =
-                category == null || asset["category"] == category;
-            bool matchesLocation =
-                location == null || asset["location"] == location;
-            return matchesCategory && matchesLocation;
-          }).toList();
-    });
+  Widget _searchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+      child: TextField(
+        onChanged: (v) => setState(() => _query = v),
+        decoration: InputDecoration(
+          hintText: "Cari aset lelang...",
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: IconButton(
+            tooltip: "Filter lanjutan",
+            icon: const Icon(Icons.tune_rounded, color: CustomColors.primary),
+            onPressed: _openFilter,
+          ),
+        ),
+      ),
+    );
   }
 
-  void resetFilter() {
-    setState(() {
-      isFiltered = false;
-      appBarTitle = "Aset Lelang";
-      selectedCategory = null;
-      selectedLocation = null;
-      filteredAssets.clear();
-    });
+  Widget _categoryChips() {
+    return SizedBox(
+      height: 38,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: _categories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final c = _categories[i];
+          final selected =
+              (c == 'Semua' && selectedCategory == null) ||
+              c == selectedCategory;
+          return GestureDetector(
+            onTap:
+                () =>
+                    setState(() => selectedCategory = c == 'Semua' ? null : c),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? CustomColors.primary : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color:
+                      selected
+                          ? CustomColors.primary
+                          : Colors.blueGrey.shade100,
+                ),
+              ),
+              child: Text(
+                c,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : CustomColors.textMuted,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Map<String, String>> displayAssets =
-        isFiltered ? filteredAssets : allAssets;
-
+    final items = displayAssets;
     return Scaffold(
-      backgroundColor: Colors.grey.shade200,
+      backgroundColor: CustomColors.background,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.white),
         toolbarHeight: 80,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              appBarTitle,
+              "Aset Lelang",
               style: TextStyle(
                 color: Colors.white,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
                 fontSize: 20,
               ),
             ),
-            IconButton(
-              icon: Icon(
-                isFiltered ? Icons.filter_list_off : Icons.filter_list,
-                color: Colors.white,
-                size: 28,
-              ),
-              onPressed: () {
-                if (isFiltered) {
-                  resetFilter();
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => FilterAuction()),
-                  ).then((result) {
-                    if (result != null) {
-                      applyFilter(result["category"], result["location"]);
-                    }
-                  });
-                }
-              },
+            Text(
+              "Temukan aset pilihanmu",
+              style: TextStyle(color: Colors.white70, fontSize: 12),
             ),
           ],
         ),
-        backgroundColor: CustomColors.primary,
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child:
-            displayAssets.isEmpty
-                ? Center(
-                  child: Text(
-                    "Tidak ada hasil",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                )
-                : SingleChildScrollView(
-                  child: Column(
-                    children: List.generate(
-                      displayAssets.length,
-                      (index) => Padding(
-                        padding: const EdgeInsets.only(top: 16.0),
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => DetailAuction(),
-                              ),
-                            );
-                          },
-                          child: HomeCard(
-                            imageUrl: "tes",
-                            category: displayAssets[index]["category"]!,
-                            title: displayAssets[index]["title"]!,
-                            price: displayAssets[index]["price"]!,
-                            location: displayAssets[index]["location"]!,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+      body: Column(
+        children: [
+          _searchBar(),
+          _categoryChips(),
+          if (selectedLocation != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  label: Text(selectedLocation!),
+                  avatar: const Icon(Icons.location_on, size: 16),
+                  onDeleted: () => setState(() => selectedLocation = null),
                 ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                "${items.length} aset ditemukan",
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: CustomColors.textMuted,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child:
+                items.isEmpty
+                    ? const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 64,
+                            color: CustomColors.textMuted,
+                          ),
+                          SizedBox(height: 12),
+                          Text(
+                            "Tidak ada hasil",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: CustomColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 18),
+                      itemBuilder: (context, index) {
+                        final a = items[index];
+                        return GestureDetector(
+                          onTap:
+                              () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => DetailAuction(
+                                        category: a.category,
+                                        title: a.title,
+                                        price: a.price,
+                                        location: a.location,
+                                      ),
+                                ),
+                              ),
+                          child: HomeCard(
+                            imageUrl: a.image,
+                            category: a.category,
+                            title: a.title,
+                            price: a.price,
+                            location: a.location,
+                          ),
+                        );
+                      },
+                    ),
+          ),
+        ],
       ),
     );
   }

@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:bjbauction/main.dart';
+import 'package:bjbauction/utils/dummy_data.dart';
+import 'package:bjbauction/utils/favorites.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:bjbauction/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  // testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-  //   // Build our app and trigger a frame.
-  //   await tester.pumpWidget(BJBAuctionApp());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    FavoritesStore.favorites.value = {};
+  });
 
-  //   // Verify that our counter starts at 0.
-  //   expect(find.text('0'), findsOneWidget);
-  //   expect(find.text('1'), findsNothing);
+  testWidgets('Home tamu tampil tanpa login', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: MainScreen(isAdmin: false)),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
 
-  //   // Tap the '+' icon and trigger a frame.
-  //   await tester.tap(find.byIcon(Icons.add));
-  //   await tester.pump();
+    expect(find.text('Selamat datang,'), findsOneWidget);
+    expect(find.text('Tamu'), findsWidgets);
+    expect(find.text('Kategori Aset'), findsOneWidget);
 
-  //   // Verify that our counter has incremented.
-  //   expect(find.text('0'), findsNothing);
-  //   expect(find.text('1'), findsOneWidget);
-  // });
+    // Bongkar pohon widget agar timer banner berhenti.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('Favorit bisa ditambah dan dihapus', () async {
+    final title = dummyAssets.first.title;
+    expect(FavoritesStore.isFav(title), isFalse);
+
+    await FavoritesStore.toggle(title);
+    expect(FavoritesStore.isFav(title), isTrue);
+
+    await FavoritesStore.toggle(title);
+    expect(FavoritesStore.isFav(title), isFalse);
+  });
 }

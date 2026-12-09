@@ -1,16 +1,45 @@
-# bjbauction
+# LelangKu (demo)
 
-A new Flutter project.
+Aplikasi lelang aset berbasis Flutter. Proyek ini berjalan sebagai website
+tanpa backend. Semua data (aset, login, register) adalah data palsu.
 
-## Getting Started
+## Menjalankan
 
-This project is a starting point for a Flutter application.
+```
+flutter pub get
+flutter run -d chrome
+```
 
-A few resources to get you started if this is your first Flutter project:
+Build untuk hosting statis:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```
+flutter build web
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Hasilnya ada di `build/web`.
+
+## Mode demo
+
+Saklar ada di `lib/services/api_config.dart`:
+
+```dart
+static const bool useMock = true;
+```
+
+- Pengunjung langsung masuk ke Home sebagai tamu, tanpa login.
+- Login menerima email dan password apa saja (email harus mengandung `@`).
+  Email yang mengandung kata `admin`, misalnya `admin@test.com`, masuk sebagai admin.
+- Aset contoh ada di `lib/utils/dummy_data.dart`.
+- Favorit disimpan di browser (shared_preferences).
+- Foto aset memakai `assets/images/exampleCard.png`. Ganti file itu dengan
+  gambarmu sendiri.
+
+Kalau nanti ada backend, ubah `useMock` ke `false` dan isi `baseUrl`.
+Backend harus memakai HTTPS dan mengaktifkan CORS agar bisa diakses dari website.
+
+## Struktur singkat
+
+- `lib/pages` halaman
+- `lib/widgets` komponen bersama (kartu aset, tombol, form)
+- `lib/utils` warna, data contoh, penyimpanan favorit
+- `lib/services` autentikasi dan konfigurasi API

@@ -1,46 +1,46 @@
 import 'package:bjbauction/utils/color.dart';
 import 'package:flutter/material.dart';
 
+/// Tile kategori: ikon di atas, label di bawah.
 class QuickMenu extends StatelessWidget {
-  final String? icon;
-  final String? text;
+  final IconData icon;
+  final String text;
+  final Color color;
 
-  const QuickMenu({super.key, this.icon, this.text});
+  const QuickMenu({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.color = CustomColors.primary,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 10), // Padding only top & bottom
-      decoration: BoxDecoration(
-        color: Colors.white, // Background color for the entire box
-        borderRadius: BorderRadius.circular(15), // Rounded corners
-      ),
-      child: SizedBox(
-        child: Column(
-          mainAxisSize:
-              MainAxisSize.min, // Makes column take only necessary space
-          children: [
-            Container(
-              padding: EdgeInsets.all(10), // Padding inside the container
-              decoration: BoxDecoration(
-                color: CustomColors.secondary, // Background color
-                borderRadius: BorderRadius.circular(10), // Rounded corners
-              ),
-              child: Image.asset(
-                "assets/images/icons/$icon.png",
-                width: 30,
-                height: 30,
-              ),
-            ),
-            SizedBox(height: 10),
-            Text(
-              "$text",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-          ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 64,
+          width: 64,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: CustomColors.softShadow,
+          ),
+          child: Icon(icon, size: 30, color: color),
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: CustomColors.primaryDark,
+          ),
+        ),
+      ],
     );
   }
 }
