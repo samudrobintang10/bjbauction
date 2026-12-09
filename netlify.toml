@@ -1,0 +1,23 @@
+[build]
+  command = "bash netlify_build.sh"
+  publish = "build/web"
+
+[build.environment]
+  # Samakan dengan versi Flutter di komputer lokal (flutter --version)
+  FLUTTER_VERSION = "3.50.2"
+
+# Selalu ambil index.html dan service worker terbaru setelah deploy
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/flutter_service_worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/flutter_bootstrap.js"
+  [headers.values]
+    Cache-Control = "no-cache"
